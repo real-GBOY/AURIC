@@ -4,185 +4,264 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
 <style>
-/* Layout: one column timeline. Each phase = a business milestone, with Learn / Do / Build lanes beneath it. */
+/* Layout: header + domain map, then three stages as a timeline; each stage holds module cards (topic, depth, resource, AURIC task). */
 :root{
-  --bg:#0d0d0f; --surface:#161619; --fg:#f4f1e8; --copy:#b8b3a8; --muted:#8c877d;
+  --bg:#0d0d0f; --surface:#161619; --surface-2:#1d1d21; --fg:#f4f1e8; --copy:#b8b3a8; --muted:#8c877d;
   --line:rgba(244,241,232,.12); --gold:#dca733; --teal:#4f9a8a; --done:#6f6a61;
   --display:'Unbounded',system-ui,sans-serif; --body:'Geist',system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace;
   color-scheme:dark;
 }
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
-  --bg:#f5f2ea; --surface:#fffdf8; --fg:#141414; --copy:#4a4740; --muted:#77726a;
+  --bg:#f5f2ea; --surface:#fffdf8; --surface-2:#efebe1; --fg:#141414; --copy:#4a4740; --muted:#77726a;
   --line:rgba(20,20,20,.12); --gold:#8a6512; --teal:#2a6156; --done:#a39e94; color-scheme:light}}
 :root[data-theme="light"]{
-  --bg:#f5f2ea; --surface:#fffdf8; --fg:#141414; --copy:#4a4740; --muted:#77726a;
+  --bg:#f5f2ea; --surface:#fffdf8; --surface-2:#efebe1; --fg:#141414; --copy:#4a4740; --muted:#77726a;
   --line:rgba(20,20,20,.12); --gold:#8a6512; --teal:#2a6156; --done:#a39e94; color-scheme:light}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--body);margin:0}
-.wrap{max-width:860px;margin:0 auto;padding-block:48px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto;padding-block:48px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .lab{font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 header{display:grid;gap:18px;padding-bottom:28px;border-bottom:1px solid var(--line)}
-h1{font:800 clamp(34px,7vw,58px)/.95 var(--display);letter-spacing:-.045em;margin:0;text-wrap:balance}
+h1{font:800 clamp(32px,6.5vw,56px)/.95 var(--display);letter-spacing:-.045em;margin:0;text-wrap:balance}
 h1 span{color:var(--gold)}
-.lede{color:var(--copy);max-width:60ch;margin:0}
-.meter{display:grid;gap:8px;max-width:420px}
+.lede{color:var(--copy);max-width:64ch;margin:0}
+.meter{display:grid;gap:8px;max-width:440px}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
 .meter-row{display:flex;justify-content:space-between;gap:12px;font:500 13px var(--mono);color:var(--copy);font-variant-numeric:tabular-nums}
-.rule{margin:28px 0 8px;padding:18px 20px;border-left:3px solid var(--gold);background:var(--surface);border-radius:0 8px 8px 0}
-.rule p{margin:4px 0 0;font:600 17px/1.45 var(--body)}
-.phases{display:grid;gap:0;margin-top:36px}
-.phase{display:grid;grid-template-columns:28px 1fr;gap:0 18px}
+h2.sec{font:600 20px/1.2 var(--display);letter-spacing:-.02em;margin:40px 0 6px}
+.sec-sub{color:var(--copy);margin:0 0 16px;max-width:64ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;color:var(--copy);font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.depth{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.d-master{color:var(--gold)} .d-strong{color:var(--teal)} .d-know{color:var(--muted)}
+.domains{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.dom{all:unset;box-sizing:border-box;display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;min-width:0}
+.dom:hover{border-color:var(--muted)}
+.dom:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dom[aria-pressed="true"]{border-color:var(--gold);background:var(--surface-2)}
+.dom-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dom b{font-weight:600;font-size:15px;line-height:1.3}
+.dom .mini{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.dom .mini i{display:block;height:100%;background:var(--gold);width:0}
+.dom small{font:500 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.filter-note{margin:12px 0 0;font-size:14px;color:var(--copy)}
+.filter-note button{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.filter-note button:focus-visible{outline:2px solid var(--gold)}
+.stages{display:grid;margin-top:26px}
+.stage{display:grid;grid-template-columns:28px 1fr;gap:0 18px}
 .rail{display:flex;flex-direction:column;align-items:center}
 .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);background:var(--bg);margin-top:6px;flex:none}
-.phase.now .dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 22%,transparent)}
-.phase.complete .dot{border-color:var(--teal);background:var(--teal)}
+.stage.now .dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 22%,transparent)}
 .stem{flex:1;width:2px;background:var(--line);margin:6px 0}
-.body{padding-bottom:40px;min-width:0}
-.ph-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-.ph-head h2{font:600 22px/1.2 var(--display);letter-spacing:-.02em;margin:0}
+.sbody{padding-bottom:40px;min-width:0}
+.st-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.st-head h3{font:600 22px/1.2 var(--display);letter-spacing:-.02em;margin:0}
 .now-pill{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:3px 8px;border-radius:99px}
-.ph-count{margin-left:auto;font:500 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.milestone{margin:8px 0 16px;color:var(--copy)}
-.milestone b{color:var(--teal);font-weight:600}
-.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media (max-width:720px){.lanes{grid-template-columns:1fr}}
-.lane{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 14px 8px;min-width:0}
-.lane h3{margin:0 0 8px}
-.lane ul{list-style:none;margin:0;padding:0;display:grid}
-.lane li label{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px;line-height:1.4}
-.lane li:first-child label{border-top:0}
-.lane input{appearance:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid var(--muted);border-radius:4px;display:grid;place-content:center;cursor:pointer}
-.lane input:checked{background:var(--gold);border-color:var(--gold)}
-.lane input:checked::after{content:"";width:9px;height:5px;border:2px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.lane input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.lane input:checked + span{color:var(--done);text-decoration:line-through;text-decoration-color:var(--line)}
-.lane small{display:block;color:var(--muted);font-size:13px}
-.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
-@media (max-width:720px){.side{grid-template-columns:1fr}}
+.st-count{margin-left:auto;font:500 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.goal{margin:6px 0 16px;color:var(--copy);max-width:66ch}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.card.is-done{opacity:.62}
+.c-top{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:start}
+.c-top input{appearance:none;width:20px;height:20px;margin:2px 0 0;border:1.5px solid var(--muted);border-radius:5px;display:grid;place-content:center;cursor:pointer}
+.c-top input:checked{background:var(--gold);border-color:var(--gold)}
+.c-top input:checked::after{content:"";width:10px;height:5px;border:2px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.c-top input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.c-title{display:grid;gap:4px;min-width:0}
+.c-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.c-dom{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.c-title label{font-weight:600;font-size:16px;line-height:1.35;cursor:pointer}
+.topics{margin:0;color:var(--copy);font-size:14px;line-height:1.5}
+.rows{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.row{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:14px;line-height:1.45}
+.row span:first-child{font:500 11px/1.9 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.row.apply span:last-child{color:var(--fg)}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.side{grid-template-columns:1fr}}
 .box{border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
-.box h2{font:600 18px var(--display);margin:6px 0 10px;letter-spacing:-.01em}
-.box ul{margin:0;padding-left:18px;color:var(--copy)}
+.box h3{font:600 17px var(--display);margin:6px 0 10px;letter-spacing:-.01em}
+.box ul,.box ol{margin:0;padding-left:18px;color:var(--copy)}
 .box li{margin:4px 0}
 .skip li{text-decoration:line-through;text-decoration-color:var(--muted)}
-.check{margin-top:12px}
-.check p{margin:6px 0 0;color:var(--copy)}
+.week{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+@media (max-width:560px){.week{grid-template-columns:1fr}}
+.week div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.week b{display:block;font:600 22px var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.week p{margin:4px 0 0;color:var(--copy);font-size:14px}
 .status{margin-top:28px;font:500 12px var(--mono);color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 
 <div class="wrap">
   <header>
-    <span class="lab">AURIC · Founder roadmap · Nov 2026 – Mar 2027</span>
-    <h1>Learn what the next <span>30 days</span> need.</h1>
-    <p class="lede">Built around real work: the MFM contract (26 Nov – 31 Jan), its renewal, and AURIC's next two clients. Every phase has something to learn, something to do with a client, and a template to build so AURIC keeps what you learn.</p>
+    <span class="lab">AURIC · Founder learning roadmap · Dec 2026 – Nov 2027</span>
+    <h1>Everything you need to <span>run AURIC.</span></h1>
+    <p class="lede">Project management, business, marketing, branding and PR, sales, finance, data, AI and leadership, in the order to learn them. Each topic has its depth, one resource and one real AURIC task, so you learn it by using it.</p>
     <div class="meter">
       <div class="meter-row"><span>Overall progress</span><span id="pct">0%</span></div>
       <div class="bar"><i id="barfill"></i></div>
     </div>
   </header>
 
-  <div class="rule">
-    <span class="lab">The rule</span>
-    <p>Learn a topic only when a client, deal or problem needs it in the next 30 days. Then turn it into an AURIC template.</p>
+  <h2 class="sec">Your weekly rhythm</h2>
+  <p class="sec-sub">About five hours a week, next to client work. The rule: learn it, use it on real work the same week, then save it as an AURIC template.</p>
+  <div class="week">
+    <div><b>2 h</b><p>Learn: read or watch the resource for the current topic.</p></div>
+    <div><b>2 h</b><p>Apply: use it on MFM or a real prospect.</p></div>
+    <div><b>1 h</b><p>Build: turn it into a template AURIC reuses.</p></div>
   </div>
 
-  <section class="phases" id="phases" aria-label="Roadmap phases"></section>
+  <h2 class="sec">The 11 areas</h2>
+  <p class="sec-sub">Tap an area to show only its topics. Depth tells you how far to go.</p>
+  <div class="legend">
+    <span><i class="depth d-master">Master</i> run it yourself</span>
+    <span><i class="depth d-strong">Strong</i> plan and judge it well</span>
+    <span><i class="depth d-know">Understand</i> brief and manage specialists</span>
+  </div>
+  <div class="domains" id="domains"></div>
+  <p class="filter-note" id="filterNote" hidden>Showing <b id="filterName"></b> only. <button type="button" id="clearFilter">Show all areas</button></p>
+
+  <section class="stages" id="stages" aria-label="Learning stages"></section>
 
   <section class="side">
     <div class="box skip">
-      <span class="lab">Not now · your call</span>
-      <h2>Skipped</h2>
-      <ul>
-        <li>VR / AR</li><li>ERP systems</li><li>Deep machine learning</li><li>SQL</li><li>Porter's Five Forces drills</li><li>Certificates</li>
-      </ul>
+      <span class="lab">Not on your roadmap · your call</span>
+      <h3>Skipped</h3>
+      <ul><li>VR / AR</li><li>ERP systems</li><li>Deep machine learning</li><li>SQL</li><li>Porter's Five Forces drills</li><li>Certificates</li></ul>
     </div>
     <div class="box">
-      <span class="lab">Hand off · judge, don't do</span>
-      <h2>Delegated</h2>
+      <span class="lab">Understand, then hand off</span>
+      <h3>Delegated</h3>
       <ul>
-        <li>Design, video, motion, audio → Sherif and freelancers</li>
-        <li>Bookkeeping and tax → an accountant</li>
-        <li>Your software background stays your edge. No extra study needed.</li>
+        <li>Design, video, motion and audio production → Sherif and freelancers. You learn to brief and judge.</li>
+        <li>Bookkeeping and tax filing → an accountant. You learn to read the numbers.</li>
+        <li>Coding client builds → developers. You keep the architecture and estimates.</li>
       </ul>
     </div>
   </section>
-
-  <div class="box check">
-    <span class="lab">Last Thursday of every month · 20 minutes</span>
-    <h2>Monthly check-in</h2>
-    <p>1. What did a client need this month that I didn't know? That becomes next month's learning.</p>
-    <p>2. Which template did I build, and did I use it twice?</p>
-    <p>3. What's the profit on each project so far?</p>
-  </div>
 
   <p class="status" id="status">Progress saves in this browser.</p>
 </div>
 
 <script>
-const PHASES=[
- {id:"p1",start:"2026-11-22",end:"2026-11-30",when:"22 – 30 Nov",title:"Set up to deliver",
-  milestone:"<b>MFM starts 26 Nov.</b> First payment: 30% (24,000 EGP) on signing.",
-  learn:[["p1l1","Cash basics","Profit First, chapters 1–4"],["p1l2","Running work on a simple board","To do · Doing · Review · Done"]],
-  do:[["p1d1","Sign the contract and collect the first payment",""],["p1d2","Kickoff meeting with MFM",""],["p1d3","Agree 3–4 KPIs and write down today's numbers","Followers, reach, inquiries, waitlist"]],
-  build:[["p1b1","MFM profit sheet","80,000 EGP in, every cost out, margin"],["p1b2","Brief template",""],["p1b3","Approval flow","Who approves, within 2 working days"]]},
- {id:"p2",start:"2026-12-01",end:"2026-12-31",when:"December",title:"Deliver and measure",
-  milestone:"<b>December content goes live.</b> Second payment: 30% (24,000 EGP) by 1 Jan.",
-  learn:[["p2l1","Instagram and LinkedIn analytics","Reach, saves, profile visits, follower growth"],["p2l2","PR basics, from MFM itself","Media relations, press releases, reputation"],["p2l3","Finish Profit First",""]],
-  do:[["p2d1","Send MFM a weekly update every Thursday",""],["p2d2","Track the KPIs every week",""],["p2d3","Ask Mr. Shabrawy one PR question a week",""],["p2d4","Collect the second payment",""]],
-  build:[["p2b1","Weekly update template",""],["p2b2","December report","First version of the monthly report"],["p2b3","Find an accountant",""]]},
- {id:"p3",start:"2027-01-01",end:"2027-01-31",when:"January",title:"Prove it and renew",
-  milestone:"<b>Review meeting in the last two weeks</b> (contract, section 12). Final payment: 40% (32,000 EGP) by 31 Jan.",
-  learn:[["p3l1","Packaging and pricing offers","$100M Offers"],["p3l2","Negotiating a renewal",""]],
-  do:[["p3d1","Results report: before vs. after the baseline",""],["p3d2","Renewal proposal for 6–12 months",""],["p3d3","Hold the review meeting",""],["p3d4","Collect the final payment",""]],
-  build:[["p3b1","AURIC results report template",""],["p3b2","Renewal proposal template",""],["p3b3","2–3 AURIC service packages with prices",""]]},
- {id:"p4",start:"2027-02-01",end:"2027-03-31",when:"February – March",title:"Grow to three clients",
-  milestone:"<b>Target: clients #2 and #3 signed</b>, with MFM renewed.",
-  learn:[["p4l1","Discovery conversations","The Mom Test"],["p4l2","One AI automation for AURIC itself","Use your software edge"]],
-  do:[["p4d1","List 30 target companies",""],["p4d2","Run 10 discovery calls",""],["p4d3","Send 3 proposals",""],["p4d4","Close client #2",""]],
-  build:[["p4b1","Discovery call script",""],["p4b2","Proposal template v2",""],["p4b3","The automation, running","e.g. weekly report numbers or lead intake"]]}
+const DOMAINS={
+ pm:"Project management & operations", biz:"Business & strategy", mkt:"Marketing", brand:"Branding & PR",
+ content:"Content & creative direction", sales:"Sales & business development", fin:"Finance & commercial",
+ data:"Data & analytics", ai:"AI & automation", tech:"Technology & solutions", lead:"Leadership & communication"
+};
+const STAGES=[
+ {id:"s1",start:"2026-11-22",end:"2027-02-28",when:"Stage 1 · Dec – Feb",title:"Foundations that pay now",
+  goal:"Deliver MFM well, know your numbers, win the renewal. Everything here gets used in the next 90 days.",
+  mods:[
+   ["m01","pm","Project management basics","master","Project lifecycle, scope, timeline, risks, stakeholders. Running work on a board (Kanban).","Shape Up by Basecamp (free online) + Atlassian's Agile Coach (free)","Run the MFM retainer on one board with a brief and approval step for every piece."],
+   ["m02","fin","Cash flow and profit basics","master","Income vs. profit, margin per project, cash flow, setting money aside for tax and salaries.","Profit First (Mike Michalowicz)","Build the MFM profit sheet: 80,000 EGP in, every cost out, your real margin."],
+   ["m03","mkt","Marketing fundamentals","master","Marketing mix (4Ps/7Ps), segmentation, targeting, positioning (STP), consumer behaviour, customer value.","This Is Marketing (Seth Godin) + Principles of Marketing chapters on STP and the marketing mix (Kotler)","Write a one-page positioning for MFM and one for AURIC."],
+   ["m04","sales","Consultative selling and discovery","master","Asking the right questions, qualifying leads, finding the real problem before pitching.","The Mom Test (Rob Fitzpatrick) + SPIN Selling (Neil Rackham)","Write AURIC's discovery call script and use it on your next three calls."],
+   ["m05","data","Social media analytics","strong","Reach, impressions, saves, shares, profile visits, follower growth, Instagram and LinkedIn insights.","Meta Blueprint and LinkedIn Marketing Labs (free)","Set the MFM baseline numbers and track them every week."],
+   ["m06","brand","PR fundamentals","strong","Media relations, press releases, reputation, stakeholder communication, event PR.","The New Rules of Marketing and PR (David Meerman Scott) + one question a week to Mr. Shabrawy","Draft a press release announcing the AURIC × MFM partnership."],
+   ["m07","lead","Client communication and reporting","master","Weekly updates, structuring a report, leading with the answer, handling feedback.","The Pyramid Principle (Barbara Minto)","Weekly update template and the first MFM monthly report."]
+  ]},
+ {id:"s2",start:"2027-03-01",end:"2027-05-31",when:"Stage 2 · Mar – May",title:"Strategy and growth",
+  goal:"Think like a strategist and grow past one client: offers, pricing, a marketing engine and repeatable operations.",
+  mods:[
+   ["m08","biz","Business models and value propositions","master","Business Model Canvas, revenue models, value proposition design, customer jobs and pains.","Business Model Generation + Value Proposition Design (Strategyzer)","Map AURIC's and MFM's business models on one canvas each."],
+   ["m09","biz","Business analysis","master","SWOT, PESTEL, competitor analysis, market research, gap and root-cause analysis, choosing KPIs.","The Personal MBA (Josh Kaufman)","Write a short business analysis for a prospect before your discovery call."],
+   ["m10","sales","Offers, packaging and pricing","master","Service packages, value-based pricing, scope definition, proposal pricing.","$100M Offers (Alex Hormozi)","Define AURIC's 2–3 service packages with prices."],
+   ["m11","sales","Proposals, negotiation and closing","master","Proposal structure, pitch decks, objection handling, negotiation, follow-up, onboarding.","Never Split the Difference (Chris Voss)","Proposal template v2 and a client onboarding checklist."],
+   ["m12","mkt","Marketing strategy and planning","master","Marketing objectives, budgets, campaign planning, calendars, go-to-market, acquisition and retention.","Marketing Management (Kotler & Keller), strategy chapters only","Write AURIC's own 90-day marketing plan."],
+   ["m13","mkt","Digital marketing channels","strong","Meta ads, LinkedIn, content marketing, SEO and SEM basics, email, landing pages.","Google Skillshop, Meta Blueprint, HubSpot Academy (all free)","Run one small paid campaign for AURIC and read the results."],
+   ["m14","brand","Brand strategy","strong","Positioning, brand architecture, voice and tone, messaging, storytelling, brand audits.","The Brand Gap (Marty Neumeier) + Building a StoryBrand (Donald Miller)","Brand messaging guide for AURIC; brand audit template for clients."],
+   ["m15","pm","Operations and SOPs","master","Workflow design, SOPs, vendor and freelancer management, quality checks, capacity planning.","The E-Myth Revisited (Michael Gerber)","Write SOPs for briefing, production, approval and delivery."]
+  ]},
+ {id:"s3",start:"2027-06-01",end:"2027-11-30",when:"Stage 3 · Jun – Nov",title:"Scale and your edge",
+  goal:"Lead a team, plan finances ahead, measure performance properly, and sell AI and tech solutions only AURIC can.",
+  mods:[
+   ["m16","biz","Business strategy and roadmapping","strong","Strategic planning, growth strategy, competitive strategy, OKRs, strategic roadmaps.","Good Strategy Bad Strategy (Richard Rumelt) + Playing to Win (Lafley & Martin)","AURIC's one-year strategy and OKRs."],
+   ["m17","biz","Consulting methods","strong","Client discovery, problem framing, business cases, feasibility, recommendations, executive reports.","The McKinsey Way (Ethan Rasiel)","A paid strategy or diagnostic offer, like the MFM business direction work."],
+   ["m18","mkt","Performance marketing","strong","Campaign structure, targeting, retargeting, A/B testing, CRO, CAC, ROAS, attribution.","Google Skillshop and Meta Blueprint advanced modules","A performance report template with CAC and ROAS."],
+   ["m19","data","Dashboards and data decisions","strong","GA4, conversion tracking, Meta Pixel, Google Sheets and Excel, data visualisation, KPI dashboards.","Storytelling with Data (Cole Nussbaumer Knaflic) + Google Analytics Academy","A live client results dashboard."],
+   ["m20","fin","Financial planning and forecasting","strong","Budgets, forecasts, break-even, pricing models, recurring revenue, partner profit split.","Financial Intelligence for Entrepreneurs (Berman & Knight)","AURIC's 12-month budget and cash forecast."],
+   ["m21","content","Content strategy and copywriting","strong","Content pillars, funnels, editorial calendars, hooks, headlines, calls to action, persuasive writing.","Everybody Writes (Ann Handley)","A content strategy template like the MFM one, reusable for any client."],
+   ["m22","content","Creative direction","know","Creative briefs, campaign concepts, art direction, judging design and video, quality control.","Hey Whipple, Squeeze This (Luke Sullivan)","A creative brief and review checklist for Sherif's team."],
+   ["m23","ai","AI and automation for business","strong","Prompt and context engineering, workflow automation, CRM and marketing automation, AI agents, RAG basics.","n8n courses + Anthropic's free courses and Claude docs","Automate one AURIC workflow, then offer it to a client."],
+   ["m24","tech","Solution architecture and estimation","strong","Requirements, technical discovery, build vs. buy, estimates, digital transformation, CRM systems.","Fundamentals of Software Architecture (Richards & Ford)","A technical discovery template and an estimate sheet."],
+   ["m25","lead","Leading a team","strong","Delegation, feedback, performance, conflict, managing freelancers and remote teams.","Radical Candor (Kim Scott) + The Effective Executive (Peter Drucker)","A simple team rhythm: weekly sync, roles, feedback."]
+  ]}
 ];
-const ALL=PHASES.flatMap(p=>[...p.learn,...p.do,...p.build].map(i=>i[0]));
-const LS="auric-founder-roadmap-v1";
-let done={};
+const ALLMODS=STAGES.flatMap(s=>s.mods);
+const DEPTH={master:["Master","d-master"],strong:["Strong","d-strong"],know:["Understand","d-know"]};
+const LS="auric-founder-learning-v2";
+let done={}, filter=null;
 try{done=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){done={}}
 const today=new Date().toISOString().slice(0,10);
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function lane(name,items){
-  return `<div class="lane"><h3 class="lab">${name}</h3><ul>${items.map(([id,t,n])=>`<li><label><input type="checkbox" id="${id}" data-id="${id}"><span>${esc(t)}${n?`<small>${esc(n)}</small>`:""}</span></label></li>`).join("")}</ul></div>`;
+function card([id,dom,title,depth,topics,res,apply]){
+  const [dl,dc]=DEPTH[depth];
+  return `<article class="card" data-card="${id}" data-dom="${dom}">
+    <div class="c-top"><input type="checkbox" id="${id}" data-id="${id}">
+      <div class="c-title"><div class="c-meta"><span class="c-dom">${esc(DOMAINS[dom])}</span><i class="depth ${dc}">${dl}</i></div>
+      <label for="${id}">${esc(title)}</label></div></div>
+    <p class="topics">${esc(topics)}</p>
+    <div class="rows"><div class="row"><span>Learn</span><span>${esc(res)}</span></div>
+    <div class="row apply"><span>Do</span><span>${esc(apply)}</span></div></div>
+  </article>`;
 }
 function build(){
-  document.getElementById("phases").innerHTML=PHASES.map((p,i)=>`
-   <article class="phase" id="${p.id}">
-    <div class="rail"><span class="dot"></span>${i<PHASES.length-1?'<span class="stem"></span>':""}</div>
-    <div class="body">
-      <div class="ph-head"><span class="lab">${p.when}</span><h2>${p.title}</h2><span class="now-pill" hidden>Now</span><span class="ph-count"></span></div>
-      <p class="milestone">${p.milestone}</p>
-      <div class="lanes">${lane("Learn",p.learn)}${lane("Do",p.do)}${lane("Build",p.build)}</div>
-    </div>
-   </article>`).join("");
-  document.getElementById("phases").addEventListener("change",e=>{
+  document.getElementById("domains").innerHTML=Object.entries(DOMAINS).map(([k,n])=>`
+    <button type="button" class="dom" data-dom="${k}" aria-pressed="false">
+      <span class="dom-top"><b>${esc(n)}</b></span>
+      <span class="mini"><i></i></span><small></small>
+    </button>`).join("");
+  document.getElementById("stages").innerHTML=STAGES.map((s,i)=>`
+    <article class="stage" id="${s.id}">
+      <div class="rail"><span class="dot"></span>${i<STAGES.length-1?'<span class="stem"></span>':""}</div>
+      <div class="sbody">
+        <div class="st-head"><span class="lab">${s.when}</span><h3>${s.title}</h3><span class="now-pill" hidden>Now</span><span class="st-count"></span></div>
+        <p class="goal">${esc(s.goal)}</p>
+        <div class="cards">${s.mods.map(card).join("")}</div>
+      </div>
+    </article>`).join("");
+  document.getElementById("stages").addEventListener("change",e=>{
     const id=e.target.dataset.id; if(!id) return;
     if(e.target.checked) done[id]=true; else delete done[id];
     save(); paint();
   });
+  document.getElementById("domains").addEventListener("click",e=>{
+    const b=e.target.closest(".dom"); if(!b) return;
+    filter = filter===b.dataset.dom ? null : b.dataset.dom; paint();
+  });
+  document.getElementById("clearFilter").addEventListener("click",()=>{filter=null;paint()});
 }
 function paint(){
   let total=0;
-  for(const p of PHASES){
-    const ids=[...p.learn,...p.do,...p.build].map(i=>i[0]);
-    const n=ids.filter(id=>done[id]).length; total+=n;
-    const el=document.getElementById(p.id);
-    ids.forEach(id=>{document.getElementById(id).checked=!!done[id]});
-    el.querySelector(".ph-count").textContent=`${n} / ${ids.length}`;
-    const now=today>=p.start&&today<=p.end;
-    el.classList.toggle("now",now);
-    el.querySelector(".now-pill").hidden=!now;
-    el.classList.toggle("complete",n===ids.length);
+  for(const m of ALLMODS){
+    const cb=document.getElementById(m[0]); cb.checked=!!done[m[0]];
+    const c=document.querySelector(`[data-card="${m[0]}"]`);
+    c.classList.toggle("is-done",!!done[m[0]]);
+    c.hidden = !!filter && m[1]!==filter;
+    if(done[m[0]]) total++;
   }
-  const pct=Math.round(total/ALL.length*100);
-  document.getElementById("pct").textContent=`${pct}% · ${total} of ${ALL.length}`;
+  for(const s of STAGES){
+    const el=document.getElementById(s.id);
+    const n=s.mods.filter(m=>done[m[0]]).length;
+    el.querySelector(".st-count").textContent=`${n} / ${s.mods.length}`;
+    const now=today>=s.start&&today<=s.end;
+    el.classList.toggle("now",now); el.querySelector(".now-pill").hidden=!now;
+    el.hidden = !!filter && !s.mods.some(m=>m[1]===filter);
+  }
+  document.querySelectorAll(".dom").forEach(b=>{
+    const mods=ALLMODS.filter(m=>m[1]===b.dataset.dom), n=mods.filter(m=>done[m[0]]).length;
+    b.querySelector(".mini i").style.width=(mods.length?n/mods.length*100:0)+"%";
+    b.querySelector("small").textContent=`${n} of ${mods.length} topics`;
+    b.setAttribute("aria-pressed",String(filter===b.dataset.dom));
+  });
+  document.getElementById("filterNote").hidden=!filter;
+  if(filter) document.getElementById("filterName").textContent=DOMAINS[filter];
+  const pct=Math.round(total/ALLMODS.length*100);
+  document.getElementById("pct").textContent=`${pct}% · ${total} of ${ALLMODS.length} topics`;
   document.getElementById("barfill").style.width=pct+"%";
 }
 
@@ -208,7 +287,7 @@ build(); paint();
     const [db,user]=await Promise.all([c.use("db"),c.use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid) return;
-    const r=db.collection("data/users/"+uid).doc("progress");
+    const r=db.collection("data/users/"+uid).doc("learning");
     setStatus("Loading your saved progress…");
     const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
     const saved=snap.exists?(snap.data().done||{}):{};
