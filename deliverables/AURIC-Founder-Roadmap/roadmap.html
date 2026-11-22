@@ -1,0 +1,221 @@
+<title>AURIC Founder Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column timeline. Each phase = a business milestone, with Learn / Do / Build lanes beneath it. */
+:root{
+  --bg:#0d0d0f; --surface:#161619; --fg:#f4f1e8; --copy:#b8b3a8; --muted:#8c877d;
+  --line:rgba(244,241,232,.12); --gold:#dca733; --teal:#4f9a8a; --done:#6f6a61;
+  --display:'Unbounded',system-ui,sans-serif; --body:'Geist',system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f5f2ea; --surface:#fffdf8; --fg:#141414; --copy:#4a4740; --muted:#77726a;
+  --line:rgba(20,20,20,.12); --gold:#8a6512; --teal:#2a6156; --done:#a39e94; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f5f2ea; --surface:#fffdf8; --fg:#141414; --copy:#4a4740; --muted:#77726a;
+  --line:rgba(20,20,20,.12); --gold:#8a6512; --teal:#2a6156; --done:#a39e94; color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--body);margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:48px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lab{font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+header{display:grid;gap:18px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+h1{font:800 clamp(34px,7vw,58px)/.95 var(--display);letter-spacing:-.045em;margin:0;text-wrap:balance}
+h1 span{color:var(--gold)}
+.lede{color:var(--copy);max-width:60ch;margin:0}
+.meter{display:grid;gap:8px;max-width:420px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.meter-row{display:flex;justify-content:space-between;gap:12px;font:500 13px var(--mono);color:var(--copy);font-variant-numeric:tabular-nums}
+.rule{margin:28px 0 8px;padding:18px 20px;border-left:3px solid var(--gold);background:var(--surface);border-radius:0 8px 8px 0}
+.rule p{margin:4px 0 0;font:600 17px/1.45 var(--body)}
+.phases{display:grid;gap:0;margin-top:36px}
+.phase{display:grid;grid-template-columns:28px 1fr;gap:0 18px}
+.rail{display:flex;flex-direction:column;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);background:var(--bg);margin-top:6px;flex:none}
+.phase.now .dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 22%,transparent)}
+.phase.complete .dot{border-color:var(--teal);background:var(--teal)}
+.stem{flex:1;width:2px;background:var(--line);margin:6px 0}
+.body{padding-bottom:40px;min-width:0}
+.ph-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.ph-head h2{font:600 22px/1.2 var(--display);letter-spacing:-.02em;margin:0}
+.now-pill{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:3px 8px;border-radius:99px}
+.ph-count{margin-left:auto;font:500 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.milestone{margin:8px 0 16px;color:var(--copy)}
+.milestone b{color:var(--teal);font-weight:600}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.lanes{grid-template-columns:1fr}}
+.lane{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 14px 8px;min-width:0}
+.lane h3{margin:0 0 8px}
+.lane ul{list-style:none;margin:0;padding:0;display:grid}
+.lane li label{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px;line-height:1.4}
+.lane li:first-child label{border-top:0}
+.lane input{appearance:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid var(--muted);border-radius:4px;display:grid;place-content:center;cursor:pointer}
+.lane input:checked{background:var(--gold);border-color:var(--gold)}
+.lane input:checked::after{content:"";width:9px;height:5px;border:2px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.lane input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lane input:checked + span{color:var(--done);text-decoration:line-through;text-decoration-color:var(--line)}
+.lane small{display:block;color:var(--muted);font-size:13px}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+@media (max-width:720px){.side{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.box h2{font:600 18px var(--display);margin:6px 0 10px;letter-spacing:-.01em}
+.box ul{margin:0;padding-left:18px;color:var(--copy)}
+.box li{margin:4px 0}
+.skip li{text-decoration:line-through;text-decoration-color:var(--muted)}
+.check{margin-top:12px}
+.check p{margin:6px 0 0;color:var(--copy)}
+.status{margin-top:28px;font:500 12px var(--mono);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="lab">AURIC · Founder roadmap · Nov 2026 – Mar 2027</span>
+    <h1>Learn what the next <span>30 days</span> need.</h1>
+    <p class="lede">Built around real work: the MFM contract (26 Nov – 31 Jan), its renewal, and AURIC's next two clients. Every phase has something to learn, something to do with a client, and a template to build so AURIC keeps what you learn.</p>
+    <div class="meter">
+      <div class="meter-row"><span>Overall progress</span><span id="pct">0%</span></div>
+      <div class="bar"><i id="barfill"></i></div>
+    </div>
+  </header>
+
+  <div class="rule">
+    <span class="lab">The rule</span>
+    <p>Learn a topic only when a client, deal or problem needs it in the next 30 days. Then turn it into an AURIC template.</p>
+  </div>
+
+  <section class="phases" id="phases" aria-label="Roadmap phases"></section>
+
+  <section class="side">
+    <div class="box skip">
+      <span class="lab">Not now · your call</span>
+      <h2>Skipped</h2>
+      <ul>
+        <li>VR / AR</li><li>ERP systems</li><li>Deep machine learning</li><li>SQL</li><li>Porter's Five Forces drills</li><li>Certificates</li>
+      </ul>
+    </div>
+    <div class="box">
+      <span class="lab">Hand off · judge, don't do</span>
+      <h2>Delegated</h2>
+      <ul>
+        <li>Design, video, motion, audio → Sherif and freelancers</li>
+        <li>Bookkeeping and tax → an accountant</li>
+        <li>Your software background stays your edge. No extra study needed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="box check">
+    <span class="lab">Last Thursday of every month · 20 minutes</span>
+    <h2>Monthly check-in</h2>
+    <p>1. What did a client need this month that I didn't know? That becomes next month's learning.</p>
+    <p>2. Which template did I build, and did I use it twice?</p>
+    <p>3. What's the profit on each project so far?</p>
+  </div>
+
+  <p class="status" id="status">Progress saves in this browser.</p>
+</div>
+
+<script>
+const PHASES=[
+ {id:"p1",start:"2026-11-22",end:"2026-11-30",when:"22 – 30 Nov",title:"Set up to deliver",
+  milestone:"<b>MFM starts 26 Nov.</b> First payment: 30% (24,000 EGP) on signing.",
+  learn:[["p1l1","Cash basics","Profit First, chapters 1–4"],["p1l2","Running work on a simple board","To do · Doing · Review · Done"]],
+  do:[["p1d1","Sign the contract and collect the first payment",""],["p1d2","Kickoff meeting with MFM",""],["p1d3","Agree 3–4 KPIs and write down today's numbers","Followers, reach, inquiries, waitlist"]],
+  build:[["p1b1","MFM profit sheet","80,000 EGP in, every cost out, margin"],["p1b2","Brief template",""],["p1b3","Approval flow","Who approves, within 2 working days"]]},
+ {id:"p2",start:"2026-12-01",end:"2026-12-31",when:"December",title:"Deliver and measure",
+  milestone:"<b>December content goes live.</b> Second payment: 30% (24,000 EGP) by 1 Jan.",
+  learn:[["p2l1","Instagram and LinkedIn analytics","Reach, saves, profile visits, follower growth"],["p2l2","PR basics, from MFM itself","Media relations, press releases, reputation"],["p2l3","Finish Profit First",""]],
+  do:[["p2d1","Send MFM a weekly update every Thursday",""],["p2d2","Track the KPIs every week",""],["p2d3","Ask Mr. Shabrawy one PR question a week",""],["p2d4","Collect the second payment",""]],
+  build:[["p2b1","Weekly update template",""],["p2b2","December report","First version of the monthly report"],["p2b3","Find an accountant",""]]},
+ {id:"p3",start:"2027-01-01",end:"2027-01-31",when:"January",title:"Prove it and renew",
+  milestone:"<b>Review meeting in the last two weeks</b> (contract, section 12). Final payment: 40% (32,000 EGP) by 31 Jan.",
+  learn:[["p3l1","Packaging and pricing offers","$100M Offers"],["p3l2","Negotiating a renewal",""]],
+  do:[["p3d1","Results report: before vs. after the baseline",""],["p3d2","Renewal proposal for 6–12 months",""],["p3d3","Hold the review meeting",""],["p3d4","Collect the final payment",""]],
+  build:[["p3b1","AURIC results report template",""],["p3b2","Renewal proposal template",""],["p3b3","2–3 AURIC service packages with prices",""]]},
+ {id:"p4",start:"2027-02-01",end:"2027-03-31",when:"February – March",title:"Grow to three clients",
+  milestone:"<b>Target: clients #2 and #3 signed</b>, with MFM renewed.",
+  learn:[["p4l1","Discovery conversations","The Mom Test"],["p4l2","One AI automation for AURIC itself","Use your software edge"]],
+  do:[["p4d1","List 30 target companies",""],["p4d2","Run 10 discovery calls",""],["p4d3","Send 3 proposals",""],["p4d4","Close client #2",""]],
+  build:[["p4b1","Discovery call script",""],["p4b2","Proposal template v2",""],["p4b3","The automation, running","e.g. weekly report numbers or lead intake"]]}
+];
+const ALL=PHASES.flatMap(p=>[...p.learn,...p.do,...p.build].map(i=>i[0]));
+const LS="auric-founder-roadmap-v1";
+let done={};
+try{done=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){done={}}
+const today=new Date().toISOString().slice(0,10);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function lane(name,items){
+  return `<div class="lane"><h3 class="lab">${name}</h3><ul>${items.map(([id,t,n])=>`<li><label><input type="checkbox" id="${id}" data-id="${id}"><span>${esc(t)}${n?`<small>${esc(n)}</small>`:""}</span></label></li>`).join("")}</ul></div>`;
+}
+function build(){
+  document.getElementById("phases").innerHTML=PHASES.map((p,i)=>`
+   <article class="phase" id="${p.id}">
+    <div class="rail"><span class="dot"></span>${i<PHASES.length-1?'<span class="stem"></span>':""}</div>
+    <div class="body">
+      <div class="ph-head"><span class="lab">${p.when}</span><h2>${p.title}</h2><span class="now-pill" hidden>Now</span><span class="ph-count"></span></div>
+      <p class="milestone">${p.milestone}</p>
+      <div class="lanes">${lane("Learn",p.learn)}${lane("Do",p.do)}${lane("Build",p.build)}</div>
+    </div>
+   </article>`).join("");
+  document.getElementById("phases").addEventListener("change",e=>{
+    const id=e.target.dataset.id; if(!id) return;
+    if(e.target.checked) done[id]=true; else delete done[id];
+    save(); paint();
+  });
+}
+function paint(){
+  let total=0;
+  for(const p of PHASES){
+    const ids=[...p.learn,...p.do,...p.build].map(i=>i[0]);
+    const n=ids.filter(id=>done[id]).length; total+=n;
+    const el=document.getElementById(p.id);
+    ids.forEach(id=>{document.getElementById(id).checked=!!done[id]});
+    el.querySelector(".ph-count").textContent=`${n} / ${ids.length}`;
+    const now=today>=p.start&&today<=p.end;
+    el.classList.toggle("now",now);
+    el.querySelector(".now-pill").hidden=!now;
+    el.classList.toggle("complete",n===ids.length);
+  }
+  const pct=Math.round(total/ALL.length*100);
+  document.getElementById("pct").textContent=`${pct}% · ${total} of ${ALL.length}`;
+  document.getElementById("barfill").style.width=pct+"%";
+}
+
+let ref=null,writing=Promise.resolve(),timer=null;
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(done))}catch(e){}
+  if(!ref) return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    const body={done:{...done},updatedAt:new Date().toISOString()};
+    writing=writing.then(()=>ref.set(body)).then(
+      ()=>setStatus("Progress saved to your account."),
+      ()=>setStatus("Couldn't save to your account. Progress is kept in this browser."));
+  },600);
+}
+function setStatus(t){document.getElementById("status").textContent=t}
+
+build(); paint();
+
+(async()=>{
+  const c=window.claude; if(!c||typeof c.use!=="function") return;
+  try{
+    const [db,user]=await Promise.all([c.use("db"),c.use("user")]);
+    const uid=user?await user.id():null;
+    if(!db||!uid) return;
+    const r=db.collection("data/users/"+uid).doc("progress");
+    setStatus("Loading your saved progress…");
+    const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
+    const saved=snap.exists?(snap.data().done||{}):{};
+    done={...saved,...done};
+    ref=r; paint();
+    if(Object.keys(done).length!==Object.keys(saved).length) save();
+    setStatus("Progress saved to your account.");
+  }catch(e){setStatus("Your account can't be reached right now. Progress is kept in this browser.")}
+})();
+</script>
