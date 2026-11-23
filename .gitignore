@@ -29,3 +29,6 @@ AURIC-Website/
 
 # Ready-to-post copies of the social exports (rebuilt from auric-social-media/posts)
 auric-social-media/final-posts/
+
+# Separate starter project (its own git repo)
+auric-starter/
