@@ -4,7 +4,7 @@
 
 export const GA_ID = 'G-BR90D9N62C';
 /** Microsoft Clarity project ID (clarity.microsoft.com → Settings → Overview). Empty = Clarity not loaded. */
-export const CLARITY_ID = '';
+export const CLARITY_ID = 'zmt16qfve6';
 
 const KEY = 'auric-consent';
 export type Choice = 'granted' | 'denied';
