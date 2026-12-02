@@ -2,8 +2,8 @@
 // Anything still in [brackets] elsewhere in the site is a placeholder to replace before launch.
 
 export const CONTACT = {
-  email: 'auric404@gmail.com',
-  emailLabel: 'auric404@gmail.com',
+  email: 'hello@auric404.me',
+  emailLabel: 'hello@auric404.me',
   whatsapp: '201026597474', // international format, digits only
   whatsappLabel: '+20 102 659 7474',
   city: 'New Maadi, Cairo, Egypt',
