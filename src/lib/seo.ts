@@ -8,6 +8,17 @@ import { CONTACT, SOCIALS } from './site';
 export const SITE = 'https://auric404.me';
 export const SITE_NAME = 'AURIC';
 export const OG_IMAGE = `${SITE}/og-image.png`;
+/** Other names people search for (the Arabic name is the most-searched query in Search Console). */
+const ALT_NAMES = ['أوريك', 'اوريك', 'AURIC Studio', 'auric404'];
+/** Services, for structured data. */
+const SERVICES = [
+  { en: 'Video production and motion design', ar: 'إنتاج الفيديو والموشن جرافيك' },
+  { en: 'Brand identity and graphic design', ar: 'الهوية البصرية والتصميم' },
+  { en: 'Content and social media marketing', ar: 'المحتوى والتسويق عبر السوشيال ميديا' },
+  { en: 'Website and app development', ar: 'تطوير المواقع والتطبيقات' },
+  { en: 'Business systems and AI automation', ar: 'أنظمة الأعمال والأتمتة بالذكاء الاصطناعي' },
+  { en: 'Digital strategy', ar: 'الاستراتيجية الرقمية' },
+];
 
 export type Lang = 'en' | 'ar';
 export type Meta = { title: string; description: string };
@@ -18,13 +29,13 @@ type Pair = { en: Meta; ar: Meta };
 export const PAGES: Record<string, Pair> = {
   '/': {
     en: {
-      title: 'AURIC — Your Digital Partner',
+      title: 'AURIC — Creative & Tech Studio, Cairo | Your Digital Partner',
       description:
-        'AURIC is your digital partner: video, design, strategy, websites and apps from one team with one point of contact.',
+        'AURIC is a creative and technology studio in Cairo: video, design, strategy, websites and apps from one team with one point of contact.',
     },
     ar: {
-      title: 'أوريك — شريكك الرقمي',
-      description: 'أوريك شريكك الرقمي: فيديو وتصميم واستراتيجية ومواقع وتطبيقات من فريق واحد ونقطة تواصل واحدة.',
+      title: 'أوريك — استوديو إبداع وتقنية في القاهرة | شريكك الرقمي',
+      description: 'أوريك استوديو إبداع وتقنية في القاهرة: فيديو وتصميم واستراتيجية ومواقع وتطبيقات من فريق واحد ونقطة تواصل واحدة.',
     },
   },
   '/services': {
@@ -122,8 +133,17 @@ export const jsonLd = (path: string, lang: Lang, meta: Meta) => {
         '@type': ['Organization', 'ProfessionalService'],
         '@id': `${SITE}/#organization`,
         name: SITE_NAME,
+        alternateName: ALT_NAMES,
         url: SITE,
-        logo: `${SITE}/icon-512.png`,
+        logo: { '@type': 'ImageObject', url: `${SITE}/icon-512.png`, width: 512, height: 512 },
+        slogan: 'Your digital partner',
+        knowsAbout: SERVICES.map((x) => x.en),
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'AURIC services',
+          itemListElement: SERVICES.map((x) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.en, alternateName: x.ar, url: `${SITE}/services` } })),
+        },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: CONTACT.email, telephone: `+${CONTACT.whatsapp}`, availableLanguage: ['English', 'Arabic'] },
         image: `${SITE}/og-image.png`,
         areaServed: [{ '@type': 'Country', name: 'Egypt' }, { '@type': 'Country', name: 'Saudi Arabia' }, { '@type': 'Country', name: 'United Arab Emirates' }],
         knowsLanguage: ['en', 'ar'],
@@ -139,6 +159,7 @@ export const jsonLd = (path: string, lang: Lang, meta: Meta) => {
         '@id': `${SITE}/#website`,
         url: SITE,
         name: SITE_NAME,
+        alternateName: ALT_NAMES,
         inLanguage: ['en', 'ar'],
         publisher: { '@id': `${SITE}/#organization` },
       },
