@@ -2,6 +2,7 @@ import Logo from '../Logo';
 import { WhatsAppIcon } from '../ui/Icons';
 import { CONTACT, CTA_HREF, SOCIALS, emailHref, whatsappHref } from '../../lib/site';
 import { href, t } from '../../lib/i18n';
+import { openConsent } from '../../lib/consent';
 
 const FOOTER_PAGES = [
   { label: 'Services', ar: 'الخدمات', href: '/services' },
@@ -74,7 +75,12 @@ export default function Footer() {
 
         <div className="flex flex-wrap justify-between gap-3 border-t border-[var(--line)] pt-[22px]">
           <span className="lab" dir="ltr">© 2026 AURIC</span>
-          <span className="lab">auric404.me</span>
+          <span className="flex gap-5">
+            <button type="button" onClick={openConsent} className="lab hover:text-white">
+              {t('Cookie settings', 'إعدادات ملفات الارتباط')}
+            </button>
+            <span className="lab">auric404.me</span>
+          </span>
         </div>
       </div>
     </footer>

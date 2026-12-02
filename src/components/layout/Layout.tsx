@@ -14,6 +14,7 @@ import StackSections from '../motion/StackSections';
 import PageTransition from '../motion/PageTransition';
 import Cursor from '../motion/Cursor';
 import ArabicLinks from '../ArabicLinks';
+import ConsentBanner from '../ConsentBanner';
 
 type Props = {
   children: ReactNode;
@@ -50,6 +51,7 @@ export default function Layout({ children, mobileCta = 'dock' }: Props) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <ConsentBanner />
 
         {/* Floating contact shortcuts, in their own labelled region so they sit inside a landmark */}
         <aside aria-label={t('Quick contact', 'تواصل سريع')}>
