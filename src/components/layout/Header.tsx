@@ -4,10 +4,10 @@ import Logo from '../Logo';
 import { WhatsAppIcon } from '../ui/Icons';
 import { CTA_HREF, NAV, PAGES, SOCIALS, whatsappHref } from '../../lib/site';
 import { EASE } from '../../lib/motion';
-import { href, isAr, otherLangHref, t } from '../../lib/i18n';
+import { basePath, href, isAr, otherLangHref, t } from '../../lib/i18n';
 import { lenis } from '../motion/SmoothScroll';
 
-const path = (typeof window !== 'undefined' ? window.location.pathname : '/').replace(/^\/ar(?=\/|$)/, '') || '/';
+const path = basePath;
 const isActive = (href: string) =>
   href === '/'
     ? path === '/'

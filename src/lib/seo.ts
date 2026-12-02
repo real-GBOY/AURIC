@@ -119,11 +119,14 @@ export const jsonLd = (path: string, lang: Lang, meta: Meta) => {
   if (path === '/') {
     graph.push(
       {
-        '@type': 'Organization',
+        '@type': ['Organization', 'ProfessionalService'],
         '@id': `${SITE}/#organization`,
         name: SITE_NAME,
         url: SITE,
-        logo: `${SITE}/favicon.svg`,
+        logo: `${SITE}/icon-512.png`,
+        image: `${SITE}/og-image.png`,
+        areaServed: [{ '@type': 'Country', name: 'Egypt' }, { '@type': 'Country', name: 'Saudi Arabia' }, { '@type': 'Country', name: 'United Arab Emirates' }],
+        knowsLanguage: ['en', 'ar'],
         description: PAGES['/'].en.description,
         founder: { '@type': 'Person', name: 'Mahmoud Nayel' },
         email: CONTACT.email,
@@ -162,8 +165,8 @@ export const jsonLd = (path: string, lang: Lang, meta: Meta) => {
 /** The full set of SEO tags for the <head>, as an HTML string (used at build time). */
 export const headTags = (path: string, lang: Lang, meta: Meta, opts: { noindex?: boolean } = {}) => {
   const url = urlFor(path, lang);
-  const locale = lang === 'ar' ? 'ar_AR' : 'en_US';
-  const alt = lang === 'ar' ? 'en_US' : 'ar_AR';
+  const locale = lang === 'ar' ? 'ar_EG' : 'en_US';
+  const alt = lang === 'ar' ? 'en_US' : 'ar_EG';
   const lines = [
     `<title>${esc(meta.title)}</title>`,
     `<meta name="description" content="${esc(meta.description)}" />`,

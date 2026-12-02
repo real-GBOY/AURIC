@@ -9,6 +9,7 @@ import { CONTACT, SOCIALS, emailHref, whatsappHref } from '../lib/site';
 import { ARROW, LANG, t } from '../lib/i18n';
 import { inView, rise, stagger } from '../lib/motion';
 import { TURNSTILE_SITE_KEY, loadTurnstile } from '../lib/turnstile';
+import { track } from '../lib/track';
 
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -38,7 +39,7 @@ const LIMITS = { name: 100, company: 120, goal: 300, email: 160 };
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 function useBrief() {
-  const pkg = new URLSearchParams(window.location.search).get('package') ?? '';
+  const pkg = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('package') ?? '' : '';
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [who, setWho] = useState(WHO[0].en);
@@ -54,6 +55,14 @@ function useBrief() {
   const [waText, setWaText] = useState(''); // the brief, ready to continue on WhatsApp
   const [token, setToken] = useState(''); // Cloudflare Turnstile result
   const [captchaRound, setCaptchaRound] = useState(0); // bump to get a fresh check
+
+  const started = useRef(false);
+  useEffect(() => {
+    if (!started.current && (name || email || company)) {
+      started.current = true;
+      track('form_start');
+    }
+  }, [name, email, company]);
 
   const toggle = (s: string) => setSvc((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
@@ -121,6 +130,7 @@ function useBrief() {
       setWaText(`Hi AURIC, I just sent a project brief from the website.
 ${params.message}`);
       setStatus('sent');
+      track('form_submit', { services: svc.join(', ') || 'none', package: pkg || 'none' });
     } catch (err) {
       console.error('Send failed:', err);
       setStatus('error');
@@ -152,7 +162,7 @@ function Captcha({ b, wide }: { b: Brief; wide: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const { setToken, captchaRound } = b;
   // Both forms are in the page (one is hidden by CSS); only the one on screen runs the check.
-  const [shown, setShown] = useState(() => window.matchMedia('(min-width: 1024px)').matches === wide);
+  const [shown, setShown] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches === wide);
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
     const on = () => setShown(mq.matches === wide);
@@ -241,16 +251,16 @@ function SentenceForm({ b }: { b: Brief }) {
   const sentence = 'font-display font-semibold leading-[1.6] tracking-[-0.02em] text-dim';
   const size = { fontSize: 'clamp(22px,2.4vw,36px)' };
   return (
-    <form onSubmit={b.submit} noValidate className="wrap relative hidden lg:block">
+    <form onSubmit={b.submit} method="post" noValidate className="wrap relative hidden lg:block">
       <Trap b={b} />
       <Captcha b={b} wide />
       <p className={sentence} style={size}>
         {t("Hi AURIC, I'm", 'مرحبًا أوريك، أنا')}
-        <input aria-label={t('Your name', 'اسمك')} className={blank} style={{ width: 320, fontSize: 'inherit' }} placeholder={t('your name', 'اسمك')} autoComplete="name" maxLength={LIMITS.name} value={b.name} onChange={(e) => b.setName(e.target.value)} disabled={sent} />
+        <input aria-label={t('Your name', 'اسمك')} className={blank} style={{ width: 320, fontSize: 'inherit' }} placeholder={t('your name', 'اسمك')} name="name" required autoComplete="name" maxLength={LIMITS.name} value={b.name} onChange={(e) => b.setName(e.target.value)} disabled={sent} />
         {t('from', 'من')}
-        <input aria-label={t('Company or brand', 'الشركة أو العلامة')} className={blank} style={{ width: 440, fontSize: 'inherit' }} placeholder={t('company or brand', 'الشركة أو العلامة')} autoComplete="organization" maxLength={LIMITS.company} value={b.company} onChange={(e) => b.setCompany(e.target.value)} disabled={sent} />
+        <input aria-label={t('Company or brand', 'الشركة أو العلامة')} className={blank} style={{ width: 440, fontSize: 'inherit' }} placeholder={t('company or brand', 'الشركة أو العلامة')} name="company" autoComplete="organization" maxLength={LIMITS.company} value={b.company} onChange={(e) => b.setCompany(e.target.value)} disabled={sent} />
         {t(". I'm a", '. وأنا')}
-        <select aria-label={t('Who you are', 'من أنت')} className={sel} style={{ width: 330, fontSize: 'inherit' }} value={b.who} onChange={(e) => b.setWho(e.target.value)} disabled={sent}>
+        <select aria-label={t('Who you are', 'من أنت')} name="who" className={sel} style={{ width: 330, fontSize: 'inherit' }} value={b.who} onChange={(e) => b.setWho(e.target.value)} disabled={sent}>
           {WHO.map((w) => <option key={w.en} value={w.en}>{label(w)}</option>)}
         </select>
         {t('and I need help with', 'وأحتاج مساعدة في')}
@@ -264,17 +274,17 @@ function SentenceForm({ b }: { b: Brief }) {
       </div>
       <p className={sentence} style={size}>
         {t('The goal is to', 'هدفي هو')}
-        <input aria-label={t('Your goal', 'هدفك')} className={blank} style={{ width: 620, fontSize: 'inherit' }} placeholder={t('launch our new brand', 'إطلاق علامتنا الجديدة')} maxLength={LIMITS.goal} value={b.goal} onChange={(e) => b.setGoal(e.target.value)} disabled={sent} />
+        <input aria-label={t('Your goal', 'هدفك')} className={blank} style={{ width: 620, fontSize: 'inherit' }} placeholder={t('launch our new brand', 'إطلاق علامتنا الجديدة')} name="goal" maxLength={LIMITS.goal} value={b.goal} onChange={(e) => b.setGoal(e.target.value)} disabled={sent} />
         {t('. My budget is', '. وميزانيتي')}
-        <select aria-label={t('Budget', 'الميزانية')} className={sel} style={{ width: 440, fontSize: 'inherit' }} value={b.budget} onChange={(e) => b.setBudget(e.target.value)} disabled={sent}>
+        <select aria-label={t('Budget', 'الميزانية')} name="budget" className={sel} style={{ width: 440, fontSize: 'inherit' }} value={b.budget} onChange={(e) => b.setBudget(e.target.value)} disabled={sent}>
           {BUDGET.map((w) => <option key={w.en} value={w.en}>{label(w)}</option>)}
         </select>
         {t("and I'd like it", 'وأريده')}
-        <select aria-label={t('Timeline', 'الموعد')} className={sel} style={{ width: 500, fontSize: 'inherit' }} value={b.time} onChange={(e) => b.setTime(e.target.value)} disabled={sent}>
+        <select aria-label={t('Timeline', 'الموعد')} name="timeline" className={sel} style={{ width: 500, fontSize: 'inherit' }} value={b.time} onChange={(e) => b.setTime(e.target.value)} disabled={sent}>
           {TIME.map((w) => <option key={w.en} value={w.en}>{label(w)}</option>)}
         </select>
         {t('. Reach me at', '. راسلني على')}
-        <input aria-label={t('Your email', 'بريدك الإلكتروني')} dir="ltr" type="email" className={blank} style={{ width: 440, fontSize: 'inherit' }} placeholder={t('your email', 'بريدك الإلكتروني')} autoComplete="email" maxLength={LIMITS.email} value={b.email} onChange={(e) => b.setEmail(e.target.value)} disabled={sent} />.
+        <input aria-label={t('Your email', 'بريدك الإلكتروني')} dir="ltr" type="email" className={blank} style={{ width: 440, fontSize: 'inherit' }} placeholder={t('your email', 'بريدك الإلكتروني')} name="email" required autoComplete="email" maxLength={LIMITS.email} value={b.email} onChange={(e) => b.setEmail(e.target.value)} disabled={sent} />.
       </p>
       <div className="mt-14 flex flex-wrap items-center gap-7">
         <motion.button
@@ -320,14 +330,14 @@ function StepForm({ b }: { b: Brief }) {
     </div>
   );
   return (
-    <motion.form onSubmit={b.submit} noValidate className="relative flex flex-col gap-10 lg:hidden" initial="hidden" whileInView="visible" viewport={inView} variants={stagger(0.08)}>
+    <motion.form onSubmit={b.submit} method="post" noValidate className="relative flex flex-col gap-10 lg:hidden" initial="hidden" whileInView="visible" viewport={inView} variants={stagger(0.08)}>
       <Trap b={b} />
       <Captcha b={b} wide={false} />
       <Step n="01" label={t('Who', 'من')}>
         <p className={q}>{t("Hi AURIC, I'm", 'مرحبًا أوريك، أنا')}</p>
-        <input aria-label={t('Your name', 'اسمك')} className={input} placeholder={t('your name', 'اسمك')} autoComplete="name" maxLength={LIMITS.name} value={b.name} onChange={(e) => b.setName(e.target.value)} />
+        <input aria-label={t('Your name', 'اسمك')} className={input} placeholder={t('your name', 'اسمك')} name="name" required autoComplete="name" maxLength={LIMITS.name} value={b.name} onChange={(e) => b.setName(e.target.value)} />
         <p className={q}>{t('from', 'من')}</p>
-        <input aria-label={t('Company or brand', 'الشركة أو العلامة')} className={input} placeholder={t('company or brand', 'الشركة أو العلامة')} autoComplete="organization" maxLength={LIMITS.company} value={b.company} onChange={(e) => b.setCompany(e.target.value)} />
+        <input aria-label={t('Company or brand', 'الشركة أو العلامة')} className={input} placeholder={t('company or brand', 'الشركة أو العلامة')} name="company" autoComplete="organization" maxLength={LIMITS.company} value={b.company} onChange={(e) => b.setCompany(e.target.value)} />
         <p className={`${q} mt-[6px]`}>{t("I'm a", 'وأنا')}</p>
         {chips(WHO, (s) => b.who === s, b.setWho, t('Who you are', 'من أنت'))}
       </Step>
@@ -337,7 +347,7 @@ function StepForm({ b }: { b: Brief }) {
       </Step>
       <Step n="03" label={t('Why', 'لماذا')}>
         <p className={q}>{t('The goal is to', 'هدفي هو')}</p>
-        <input aria-label={t('Your goal', 'هدفك')} className={input} placeholder={t('launch our new brand', 'إطلاق علامتنا الجديدة')} maxLength={LIMITS.goal} value={b.goal} onChange={(e) => b.setGoal(e.target.value)} />
+        <input aria-label={t('Your goal', 'هدفك')} className={input} placeholder={t('launch our new brand', 'إطلاق علامتنا الجديدة')} name="goal" maxLength={LIMITS.goal} value={b.goal} onChange={(e) => b.setGoal(e.target.value)} />
       </Step>
       <Step n="04" label={t('When', 'متى')}>
         <p className={q}>{t("I'd like it", 'أريده')}</p>
@@ -347,7 +357,7 @@ function StepForm({ b }: { b: Brief }) {
       </Step>
       <Step n="05" label={t('Reply', 'الرد')}>
         <p className={q}>{t('Reach me at', 'راسلني على')}</p>
-        <input aria-label={t('Your email', 'بريدك الإلكتروني')} dir="ltr" type="email" className={input} placeholder={t('your email', 'بريدك الإلكتروني')} autoComplete="email" maxLength={LIMITS.email} value={b.email} onChange={(e) => b.setEmail(e.target.value)} />
+        <input aria-label={t('Your email', 'بريدك الإلكتروني')} dir="ltr" type="email" className={input} placeholder={t('your email', 'بريدك الإلكتروني')} name="email" required autoComplete="email" maxLength={LIMITS.email} value={b.email} onChange={(e) => b.setEmail(e.target.value)} />
       </Step>
       <div className="flex flex-col gap-[14px]">
         <button type="submit" disabled={b.status === 'sending' || b.status === 'sent'} className="btn btn-gold w-full !min-h-[60px] !rounded-md font-display !text-[18px] disabled:opacity-60">
@@ -418,7 +428,7 @@ export default function Contact() {
         </a>
         <a href={ig?.href || '#'} className="flex flex-col gap-[6px] rounded-[14px] border border-[rgba(244,241,232,.2)] p-4">
           <span className="lab">{t('Instagram', 'إنستغرام')}</span>
-          <span className="text-[14px]" dir="ltr">[@auric]</span>
+          <span className="text-[14px]" dir="ltr">@auric404</span>
         </a>
       </section>
 

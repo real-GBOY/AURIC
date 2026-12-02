@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import './fonts.css';
 import './index.css';
 import { isAr } from './lib/i18n';
+import { trackClicks } from './lib/track';
 
 // Arabic pages: right to left (the Arabic fonts come from fonts.css and load on demand).
 if (isAr) {
@@ -14,6 +15,7 @@ if (isAr) {
 
 // Cookieless visit counts (Vercel Web Analytics). Needs "Web Analytics" switched on in the Vercel project; until then it does nothing.
 if (import.meta.env.PROD) import('@vercel/analytics').then(({ inject }) => inject());
+trackClicks();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

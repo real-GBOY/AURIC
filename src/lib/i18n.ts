@@ -4,7 +4,9 @@
 
 export type Lang = 'en' | 'ar';
 
-const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+/** The page being rendered. In the browser it is the URL; the build-time pre-render sets __AURIC_PATH__. */
+export const pathname: string =
+  (globalThis as { __AURIC_PATH__?: string }).__AURIC_PATH__ ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
 
 export const LANG: Lang = /^\/ar(\/|$)/.test(pathname) ? 'ar' : 'en';
 export const isAr = LANG === 'ar';

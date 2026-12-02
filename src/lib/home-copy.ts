@@ -56,7 +56,7 @@ const EN: Copy = {
   showreelPhone: 'Showreel · vertical cut · your video',
   marquee: ['Video', 'Design', 'Motion', 'Voiceover', 'Strategy', 'Websites', 'Apps', 'Automation'],
   whatWeDo: 'What we do',
-  hover: 'Hover a division',
+  hover: 'Hover or tap a division',
   tap: 'Tap to open',
   divisions: [
     { key: 'create', name: 'Create', short: 'Video · design · voice', desc: 'Video editing, graphic design, motion graphics, voiceover and content, made to one standard.', phoneDesc: 'Video, design, motion, voiceover and content people remember.', see: 'See Create services' },
@@ -115,7 +115,7 @@ const AR: Copy = {
   showreelPhone: 'الفيديو التعريفي · فيديو من أعمالك',
   marquee: ['فيديو', 'تصميم', 'موشن', 'تعليق صوتي', 'استراتيجية', 'مواقع', 'تطبيقات', 'أتمتة'],
   whatWeDo: 'ماذا نقدّم',
-  hover: 'مرّر على القسم',
+  hover: 'مرّر أو اضغط على القسم',
   tap: 'اضغط للفتح',
   divisions: [
     { key: 'create', name: 'إبداع', short: 'فيديو · تصميم · موشن · تعليق صوتي', desc: 'فيديو وتصميم وموشن وتعليق صوتي ومحتوى يبقى في الذاكرة.', phoneDesc: 'فيديو وتصميم وموشن وتعليق صوتي ومحتوى يبقى في الذاكرة.', see: 'خدمات إبداع' },

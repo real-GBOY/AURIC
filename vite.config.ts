@@ -52,6 +52,8 @@ const seo = (): Plugin => ({
     },
   },
   closeBundle() {
+    // The pre-render step (scripts/prerender.mjs) starts a Vite server; don't rewrite dist when it closes.
+    if (process.env.AURIC_PRERENDER) return;
     const dist = resolve(__dirname, 'dist');
     const indexFile = resolve(dist, 'index.html');
     if (!existsSync(indexFile)) return;
@@ -79,8 +81,9 @@ const seo = (): Plugin => ({
 
     // Sitemap with language alternates.
     const urls = PATHS.filter((p) => !NOINDEX.has(p));
+    const lastmod = new Date().toISOString().slice(0, 10);
     const entry = (path: string, lang: Lang) =>
-      `  <url>\n    <loc>${urlFor(path, lang)}</loc>\n` +
+      `  <url>\n    <loc>${urlFor(path, lang)}</loc>\n    <lastmod>${lastmod}</lastmod>\n` +
       LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${urlFor(path, l)}"/>`).join('\n') +
       `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(path, 'en')}"/>\n  </url>`;
     const sitemap =
@@ -88,6 +91,30 @@ const seo = (): Plugin => ({
       LANGS.flatMap((l) => urls.map((p) => entry(p, l))).join('\n') +
       '\n</urlset>\n';
     write(resolve(dist, 'sitemap.xml'), sitemap);
+
+    // llms.txt: a plain summary of the site for AI assistants and answer engines.
+    const line = (path: string) => {
+      const m = metaOf(path, 'en');
+      return `- [${m.title.split(/ [—|] /)[0]}](${urlFor(path, 'en')}): ${m.description}`;
+    };
+    const llms = [
+      '# AURIC',
+      '',
+      `> ${PAGES['/'].en.description}`,
+      '',
+      'AURIC is a creative and technology studio in New Maadi, Cairo, working in English and Arabic. It plans, designs, films and builds: brand identity, video and motion, content and marketing, websites, apps and business systems, and AI automation. Every page is also available in Arabic under /ar.',
+      '',
+      '## Pages',
+      ...Object.keys(PAGES).map(line),
+      '',
+      '## Software case studies',
+      ...[...projectByPath.keys()].map(line),
+      '',
+      '## Creative case studies',
+      ...[...creativeByPath.keys()].map(line),
+      '',
+    ].join('\n');
+    write(resolve(dist, 'llms.txt'), llms);
     if (!existsSync(resolve(dist, 'robots.txt'))) copyFileSync(resolve(__dirname, 'public/robots.txt'), resolve(dist, 'robots.txt'));
     console.log(`[auric-seo] ${PATHS.length * LANGS.length} pages, ${urls.length * LANGS.length} in sitemap (${SITE})`);
   },
