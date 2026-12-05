@@ -26,9 +26,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
    Slow phones: if the script arrives after the CSS fallback has begun fading the
    pre-rendered hero in, the hero stays static. */
 function heroFallbackStarted(el: HTMLElement) {
-  const fade = el.getAnimations?.().find((a) => (a as CSSAnimation).animationName === 'hero-fallback');
-  if (!fade) return performance.now() > 900; // can't tell: assume late once the CSS delay would be over
-  return Number(fade.currentTime ?? 0) >= 850; // delay in index.css is 0.9s
+  // Before its delay the fallback holds the hero at opacity 0; anything above that means
+  // visitors can already see it (or the fallback never applied), so don't hide it again.
+  return parseFloat(getComputedStyle(el).opacity) > 0;
 }
 
 function Hero() {
