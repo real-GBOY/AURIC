@@ -101,9 +101,21 @@ export function PlayableVideo({
  */
 export function LoopVideo({ src, poster, label, className = '' }: { src: string; poster?: string; label?: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  // Load the poster and video only near the viewport. Off-screen and display:none
+  // copies (e.g. the desktop showreel on a phone) then don't compete with the page's
+  // own script on slow connections.
+  const [near, setNear] = useState(false);
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || near) return;
+    if (!('IntersectionObserver' in window)) return setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '600px 0px' });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [near]);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !near) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       v.pause();
       return;
@@ -117,13 +129,13 @@ export function LoopVideo({ src, poster, label, className = '' }: { src: string;
     );
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [near]);
   return (
     <video
       ref={ref}
       className={`absolute inset-0 h-full w-full object-cover ${className}`}
-      src={src}
-      poster={poster}
+      src={near ? src : undefined}
+      poster={near ? poster : undefined}
       muted
       loop
       playsInline

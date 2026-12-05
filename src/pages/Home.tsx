@@ -22,7 +22,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
    GSAP entrance: the labels decode, headline letters flip up in 3D line by line,
    each media pill springs out of its line, the gold dot drops and bounces with a
    ring burst, then the paragraph rises line by line and the buttons follow.
-   Arabic splits by word (letters must stay joined). Reduced motion: static. */
+   Arabic splits by word (letters must stay joined). Reduced motion: static.
+   Slow phones: if the script arrives after the CSS fallback has begun fading the
+   pre-rendered hero in, the hero stays static. */
+function heroFallbackStarted(el: HTMLElement) {
+  const fade = el.getAnimations?.().find((a) => (a as CSSAnimation).animationName === 'hero-fallback');
+  if (!fade) return performance.now() > 900; // can't tell: assume late once the CSS delay would be over
+  return Number(fade.currentTime ?? 0) >= 850; // delay in index.css is 0.9s
+}
+
 function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -30,8 +38,11 @@ function Hero() {
     (_ctx, contextSafe) => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        // The CSS fallback (index.css, [data-hero]) reveals the pre-rendered hero by itself
+        // if this script is late. Then keep it static rather than hide it again to replay.
+        if (heroFallbackStarted(root.current!)) return;
         const q = gsap.utils.selector(root);
-        gsap.set(root.current, { autoAlpha: 0 });
+        gsap.set(root.current, { animation: 'none', autoAlpha: 0 });
         let alive = true;
 
         const build = contextSafe!(() => {
@@ -42,7 +53,7 @@ function Hero() {
           const copy = SplitText.create(q('.hero-copy'), { type: 'lines', mask: 'lines', aria: 'none' });
 
           const tl = gsap.timeline({
-            delay: 0.3,
+            delay: 0.1,
             defaults: { ease: 'expo.out' },
             // The masks only exist for the reveal; afterwards they would clip dots, commas and overhangs.
             onComplete: () => gsap.set([...splits.flatMap((sp) => sp.masks), ...copy.masks], { overflow: 'visible', clipPath: 'none' }),
@@ -97,8 +108,9 @@ function Hero() {
             .fromTo(q('.hero-btn'), { y: 26, opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' }, { y: 0, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, stagger: 0.09 }, 1.1);
         });
 
-        // Split after the fonts are in, so line and letter boxes are measured correctly.
-        whenFontsReady(build);
+        // Split after the fonts are in, so line and letter boxes are measured correctly,
+        // but don't hold the hero back for slow fonts further down the page.
+        whenFontsReady(build, 600);
         return () => {
           alive = false;
         };
@@ -137,7 +149,7 @@ function Hero() {
   ];
 
   return (
-    <section ref={root} className="relative pb-9 pt-7 md:pb-14 md:pt-16">
+    <section ref={root} data-hero className="relative pb-9 pt-7 md:pb-14 md:pt-16">
       <div className="wrap flex flex-col" data-hero-out>
         <div className="mb-[22px] flex flex-wrap items-center justify-between gap-4 md:mb-[18px]">
           <span className="lab !text-gold" data-scramble>{C.eyebrow}</span>
@@ -624,7 +636,7 @@ function ClientProof() {
               >
                 {CLIENT_LOGOS.filter((l) => l.src).map((l) => (
                   <li key={l.src} className="shrink-0">
-                    <img src={l.src} alt={copy === 1 ? '' : l.name} className="h-14 w-auto max-w-none md:h-[84px]" />
+                    <img src={l.src} alt={copy === 1 ? '' : l.name} loading="lazy" decoding="async" className="h-14 w-auto max-w-none md:h-[84px]" />
                   </li>
                 ))}
               </ul>

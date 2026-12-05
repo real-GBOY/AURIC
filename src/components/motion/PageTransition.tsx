@@ -4,7 +4,7 @@ import { gsap, prefersReducedMotion } from '../../lib/gsap';
 
 /**
  * Curtain between pages: a gold sheet and an ink sheet with the sun.
- * On load the curtain lifts away; on an internal link click it drops back in,
+ * Hidden on load (it used to cover the page until the script ran); on an internal link click it drops in,
  * then the browser navigates. Skipped for new tabs, modifier clicks, hash links
  * and reduced-motion users.
  */
@@ -21,7 +21,8 @@ export default function PageTransition() {
       return;
     }
 
-    // Enter: lift the curtain.
+    // Enter: lift the curtain. Not on a fresh load: the curtain starts hidden so the
+    // pre-rendered page shows at once instead of waiting for this script on slow phones.
     const enter = () => {
       gsap.set(el, { display: 'block' });
       gsap
@@ -32,7 +33,6 @@ export default function PageTransition() {
         .to(gold.current, { yPercent: -100, duration: 0.5 }, 0.1)
         .set(el, { display: 'none' });
     };
-    enter();
 
     // Back/forward cache: the old page may come back with the curtain down.
     const onShow = (e: PageTransitionEvent) => e.persisted && enter();
@@ -64,7 +64,7 @@ export default function PageTransition() {
   }, []);
 
   return (
-    <div ref={root} className="pointer-events-none fixed inset-0 z-[200]" aria-hidden="true">
+    <div ref={root} className="pointer-events-none fixed inset-0 z-[200]" style={{ display: 'none' }} aria-hidden="true">
       <div ref={gold} className="absolute inset-0 bg-gold" />
       <div ref={ink} className="absolute inset-0 flex items-center justify-center bg-ink">
         <div ref={mark}>

@@ -73,6 +73,23 @@
       scroll-behavior: auto;
     }
   }
+
+  /* Home hero: hidden for a moment so the GSAP entrance can take over without a flash.
+     If the script is late (slow phones), this fades the pre-rendered hero in by itself,
+     and Home.tsx then leaves it static. No script, no wait beyond this. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-hero] {
+      animation: hero-fallback 0.45s ease-out 0.9s both;
+    }
+  }
+  @keyframes hero-fallback {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer components {
