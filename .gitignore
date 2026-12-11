@@ -26,3 +26,6 @@ dist-ssr
 
 # Design canvas export (reference only, not part of the site)
 AURIC-Website/
+
+# Local scratch file for pasting a token; never commit it
+PASTE_TOKEN_HERE
