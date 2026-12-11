@@ -69,7 +69,8 @@ function Hero() {
               <span className="slot left-20 top-[30px]">{t('Showreel · autoplay · your video', 'الفيديو التعريفي · فيديو من أعمالك')}</span>
             </>
           )}
-          <TitleReveal lines={[<>{t('Work', 'الأعمال')}<span className="text-gold">.</span></>]} className="mega relative z-[1]" style={{ fontSize: 92, lineHeight: 0.82, letterSpacing: '-0.06em' }} />
+          {/* Same title as the desktop <h1> above, so it is a <p>: a page keeps one <h1> even though only one shows. */}
+          <TitleReveal as="p" lines={[<>{t('Work', 'الأعمال')}<span className="text-gold">.</span></>]} className="mega relative z-[1]" style={{ fontSize: 92, lineHeight: 0.82, letterSpacing: '-0.06em' }} />
           <span className="lab relative z-[1] mt-[14px] !text-cream">{t('Video · design · content · websites', 'فيديو · تصميم · محتوى · مواقع')}</span>
         </motion.div>
       </div>

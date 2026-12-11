@@ -54,6 +54,14 @@ test('canonical, share tags and language point at the live domain', () => {
   }
 });
 
+test('every page has exactly one <h1>', () => {
+  // Pages often render a desktop and a phone layout; hiding one with CSS doesn't remove it from the HTML.
+  for (const f of routes) {
+    const count = (read(f).match(/<h1[\s>]/g) || []).length;
+    assert.equal(count, 1, `${f}: ${count} <h1> elements`);
+  }
+});
+
 test('the 404 page is not indexable', () => {
   assert.match(read(join(dist, '404.html')), /noindex/);
 });
