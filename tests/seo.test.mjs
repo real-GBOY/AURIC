@@ -71,6 +71,8 @@ test('the sitemap lists every indexable page', () => {
   const count = (xml.match(/<loc>/g) || []).length;
   assert.ok(count >= 36, `sitemap has ${count} entries`);
   assert.ok(xml.includes(`${SITE}/work`), 'missing /work');
+  // A build date on every entry is noise search engines learn to ignore; leave <lastmod> out.
+  assert.ok(!xml.includes('<lastmod>'), 'sitemap should not carry <lastmod>');
 });
 
 test('every page links the web app manifest, and its icons exist', () => {

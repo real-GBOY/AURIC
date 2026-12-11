@@ -79,11 +79,11 @@ const seo = (): Plugin => ({
       .join(String.fromCharCode(10));
     write(resolve(dist, '404.html'), withTags(base, notFound));
 
-    // Sitemap with language alternates.
+    // Sitemap with language alternates. No <lastmod>: a page is built from shared data and components, so
+    // there is no reliable per-page change date, and a build date on every URL teaches Google to ignore it.
     const urls = PATHS.filter((p) => !NOINDEX.has(p));
-    const lastmod = new Date().toISOString().slice(0, 10);
     const entry = (path: string, lang: Lang) =>
-      `  <url>\n    <loc>${urlFor(path, lang)}</loc>\n    <lastmod>${lastmod}</lastmod>\n` +
+      `  <url>\n    <loc>${urlFor(path, lang)}</loc>\n` +
       LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${urlFor(path, l)}"/>`).join('\n') +
       `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor(path, 'en')}"/>\n  </url>`;
     const sitemap =
