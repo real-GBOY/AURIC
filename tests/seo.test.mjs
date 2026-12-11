@@ -44,6 +44,16 @@ test('every page has its own title and description', () => {
   }
 });
 
+test('every description is 110–165 characters', () => {
+  // Long enough to say something specific, short enough that Google rarely cuts it off.
+  const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+  for (const f of routes) {
+    const desc = decode(tag(read(f), /<meta name="description" content="([^"]+)"/) || '');
+    const n = [...desc].length;
+    assert.ok(n >= 110 && n <= 165, `${f}: description is ${n} characters`);
+  }
+});
+
 test('canonical, share tags and language point at the live domain', () => {
   for (const f of routes) {
     const html = read(f);
