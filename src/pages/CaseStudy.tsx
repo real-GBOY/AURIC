@@ -28,7 +28,7 @@ export default function CaseStudy({ project: p }: { project: SoftwareProject }) 
   const i = SOFTWARE.findIndex((s) => s.slug === p.slug);
   const next = SOFTWARE[(i + 1) % SOFTWARE.length];
   useEffect(() => {
-    setPageMeta(`/work/${p.slug}`, LANG, projectMeta(p.name, p.line, LANG));
+    setPageMeta(`/work/${p.slug}`, LANG, projectMeta(p.slug, p.name, p.line, LANG));
   }, [p]);
   const strip = useDragScroll<HTMLDivElement>();
   const stripSection = useRef<HTMLElement>(null);

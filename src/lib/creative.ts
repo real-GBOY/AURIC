@@ -142,7 +142,7 @@ export const CREATIVE_PROJECTS: CreativeProject[] = [
     ],
     meta: {
       en: { title: 'ELK Café Saudi National Day — Case Study | AURIC', description: 'A Saudi National Day identity for ELK Café: the "عزّنا بطبعنا" look, posts, stories and a September content plan by AURIC.' },
-      ar: { title: 'مقهى إلك لليوم الوطني — دراسة حالة | أوريك', description: 'هوية اليوم الوطني السعودي لمقهى إلك: عبارة "عزّنا بطبعنا" والمنشورات والستوريز وخطة محتوى سبتمبر من أوريك.' },
+      ar: { title: 'مقهى إلك لليوم الوطني — دراسة حالة | أوريك', description: 'هوية اليوم الوطني السعودي لمقهى إلك: عبارة «عزّنا بطبعنا» والمنشورات والستوريز وخطة محتوى شهر سبتمبر كاملة، من تصميم أوريك وتخطيطها.' },
     },
   },
   {
@@ -249,7 +249,7 @@ export const CREATIVE_PROJECTS: CreativeProject[] = [
     ],
     meta: {
       en: { title: 'TCG Reel — Case Study | AURIC', description: 'A 46-second vertical reel for TCG introducing its founder and its move into the US: fast edit, kinetic captions and motion by AURIC.' },
-      ar: { title: 'ريل TCG — دراسة حالة | أوريك', description: 'ريل عمودي مدته 46 ثانية لشركة TCG يقدّم مؤسسها وتوسعها إلى أمريكا: مونتاج سريع وترجمة متحركة وموشن من أوريك.' },
+      ar: { title: 'ريل TCG — دراسة حالة | أوريك', description: 'ريل عمودي مدته 46 ثانية لشركة التوظيف TCG يقدّم مؤسسها وتوسعها إلى أمريكا: مونتاج سريع وترجمة متحركة على الشاشة وموشن جرافيك من أوريك.' },
     },
   },
   {
@@ -301,7 +301,7 @@ export const CREATIVE_PROJECTS: CreativeProject[] = [
     ],
     meta: {
       en: { title: 'Green Teaching Kitchen Event Recap — Case Study | AURIC', description: 'A 46-second vertical recap of a Green Teaching Kitchen community cooking night, filmed in 4K and edited by AURIC.' },
-      ar: { title: 'ملخص فعالية المطبخ التعليمي الأخضر — دراسة حالة | أوريك', description: 'ملخص عمودي مدته 46 ثانية لأمسية طبخ مجتمعية للمطبخ التعليمي الأخضر، صوّرته أوريك بدقة 4K ومنتجته.' },
+      ar: { title: 'ملخص فعالية المطبخ التعليمي الأخضر — دراسة حالة | أوريك', description: 'ملخص بصيغة عمودية مدته 46 ثانية لأمسية طبخ مجتمعية للمطبخ التعليمي الأخضر، صوّرته أوريك بدقة 4K وتولّت مونتاجه من التصوير حتى النسخة النهائية.' },
     },
   },
   {

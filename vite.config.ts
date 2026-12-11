@@ -21,7 +21,7 @@ const metaOf = (path: string, lang: Lang): Meta => {
   const creative = creativeByPath.get(path);
   if (creative) return creative.meta[lang];
   const project = projectByPath.get(path);
-  return project ? projectMeta(project.name, project.line, lang) : PAGES['/'][lang];
+  return project ? projectMeta(project.slug, project.name, project.line, lang) : PAGES['/'][lang];
 };
 
 const START = '<!--seo:start-->';
