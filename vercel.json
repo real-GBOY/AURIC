@@ -12,6 +12,17 @@
       "permanent": true
     },
     {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "auric-navy.vercel.app"
+        }
+      ],
+      "destination": "https://auric404.me/:path",
+      "permanent": true
+    },
+    {
       "source": "/work/nova",
       "destination": "/work/digitmask-erp",
       "permanent": true

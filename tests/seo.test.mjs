@@ -71,11 +71,19 @@ test('every page links the web app manifest, and its icons exist', () => {
   for (const icon of m.icons) assert.ok(existsSync(join(dist, icon.src)), `missing ${icon.src}`);
 });
 
-test('vercel.json sends security headers, long caching and the www redirect', () => {
+test('vercel.json sends security headers, long caching and the host redirects', () => {
   const v = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   const all = v.headers.find((h) => h.source === '/(.*)').headers.map((h) => h.key);
   for (const k of ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy']) assert.ok(all.includes(k), k);
   const cache = (src) => v.headers.find((h) => h.source === src)?.headers[0].value || '';
   assert.match(cache('/assets/(.*)'), /immutable/);
-  assert.ok(v.redirects.some((r) => r.has?.[0]?.value === 'www.auric404.me' && r.permanent));
+  // Old and alternate hosts must permanently redirect every path to the live domain, so search engines
+  // never index a second copy of the site.
+  for (const host of ['www.auric404.me', 'auric-navy.vercel.app']) {
+    const r = v.redirects.find((x) => x.has?.some((h) => h.type === 'host' && h.value === host));
+    assert.ok(r, `no redirect for ${host}`);
+    assert.equal(r.source, '/:path(.*)', `${host}: must match every path`);
+    assert.equal(r.destination, `${SITE}/:path`, `${host}: must keep the path`);
+    assert.equal(r.permanent, true, `${host}: must be permanent`);
+  }
 });
