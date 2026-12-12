@@ -36,6 +36,14 @@ try {
   const { SOFTWARE } = await server.ssrLoadModule('/src/lib/projects.ts');
   const { CREATIVE_PROJECTS } = await server.ssrLoadModule('/src/lib/creative.ts');
   const { PAGES } = await server.ssrLoadModule('/src/lib/seo.ts');
+  const { toAr } = await server.ssrLoadModule('/src/lib/i18n.ts');
+  // Arabic pages: point internal links at their /ar version in the HTML itself, as ArabicLinks does in the
+  // browser. Crawlers read this HTML first; without it the Arabic case studies were only linked from the
+  // sitemap and Google left them unindexed. The language switch (hreflang="en") keeps its English link.
+  const arabicLinks = (markup) =>
+    markup.replace(/<a\b[^>]*>/g, (tag) =>
+      /hreflang="en"/i.test(tag) ? tag : tag.replace(/\bhref="(\/[^"]*)"/, (_, h) => `href="${toAr(h)}"`),
+    );
   const paths = [...Object.keys(PAGES), ...SOFTWARE.map((p) => `/work/${p.slug}`), ...CREATIVE_PROJECTS.map((p) => `/work/${p.slug}`)];
   const routes = [...paths, ...paths.map((p) => (p === '/' ? '/ar' : `/ar${p}`))];
 
@@ -50,7 +58,8 @@ try {
       server.moduleGraph.invalidateAll();
       globalThis.__AURIC_PATH__ = route;
       const { default: App } = await server.ssrLoadModule('/src/App.tsx');
-      const markup = renderToString(React.createElement(App));
+      const rendered = renderToString(React.createElement(App));
+      const markup = route === '/ar' || route.startsWith('/ar/') ? arabicLinks(rendered) : rendered;
       const html = readFileSync(file, 'utf-8');
       if (!html.includes('<div id="root"></div>')) {
         failed.push(`${route} (root div not found)`);

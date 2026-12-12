@@ -72,6 +72,27 @@ test('every page has exactly one <h1>', () => {
   }
 });
 
+test('Arabic pages link to Arabic pages in the HTML itself', () => {
+  // Crawlers read the pre-rendered HTML first. Links that only become /ar/... once JavaScript runs left the
+  // Arabic case studies unlinked, and Google didn't index them.
+  const ar = routes.filter((f) => /^[\\/]?ar[\\/]/.test(f.slice(dist.length)));
+  assert.ok(ar.length >= 18, `only ${ar.length} Arabic pages`);
+  for (const f of ar) {
+    for (const [tag] of read(f).matchAll(/<a\b[^>]*>/g)) {
+      if (/hreflang="en"/i.test(tag)) {
+        // The language switch must stay English, or Arabic readers can't leave Arabic.
+        assert.doesNotMatch((tag.match(/\bhref="([^"]*)"/) || [])[1] || '', /^\/ar([/?#]|$)/, `${f}: EN switch points at Arabic`);
+        continue;
+      }
+      const h = (tag.match(/\bhref="([^"]*)"/) || [])[1];
+      if (h && h.startsWith('/') && !h.startsWith('//')) assert.match(h, /^\/ar([/?#]|$)/, `${f}: links to ${h}`);
+    }
+  }
+  const work = read(join(dist, 'ar', 'work', 'index.html'));
+  const slugs = readdirSync(join(dist, 'work')).filter((d) => existsSync(join(dist, 'work', d, 'index.html')));
+  for (const s of slugs) assert.ok(work.includes(`href="/ar/work/${s}"`), `/ar/work does not link /ar/work/${s}`);
+});
+
 test('the 404 page is not indexable', () => {
   assert.match(read(join(dist, '404.html')), /noindex/);
 });
