@@ -238,6 +238,11 @@ type VideoSlotProps = {
   /** Optional real video. When set it autoplays muted and loops (showreels, clips). */
   src?: string;
   poster?: string;
+  /**
+   * Paint the poster from the page's own HTML (as a background), before any script runs. For a video near the
+   * top of the page. A background isn't downloaded while the slot is display:none, unlike a <video poster>.
+   */
+  eager?: boolean;
   playSize?: number;
   radius?: number;
   className?: string;
@@ -254,6 +259,7 @@ export function VideoSlot({
   label = t('Your video', 'فيديو من أعمالك'),
   src,
   poster,
+  eager = false,
   playSize = 64,
   radius = 12,
   className = '',
@@ -262,7 +268,10 @@ export function VideoSlot({
 }: VideoSlotProps) {
   if (src) {
     return (
-      <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio: ratio, borderRadius: radius, ...style }}>
+      <div
+        className={`relative overflow-hidden ${className}`}
+        style={{ aspectRatio: ratio, borderRadius: radius, ...(eager && poster ? { background: `url(${poster}) center / cover` } : null), ...style }}
+      >
         <LoopVideo src={src} poster={poster} label={label} />
         {children}
       </div>

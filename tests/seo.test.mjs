@@ -140,3 +140,16 @@ test('vercel.json sends security headers, long caching and the host redirects', 
     for (const p of paths) assert.ok(!re.test(p), `${h.source} caches the page ${p} for ${maxAge}s`);
   }
 });
+
+test('the home page shows its showreel cover without waiting for scripts', () => {
+  for (const f of [join(dist, 'index.html'), join(dist, 'ar', 'index.html')]) {
+    const html = read(f);
+    const preloads = [...html.matchAll(/<link rel="preload" as="image" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(preloads.length, 2, `${f}: one cover per layout`);
+    for (const p of preloads) {
+      assert.ok(existsSync(join(dist, p)), `${p} is missing`);
+      // A preload the page doesn't use is a wasted download.
+      assert.ok(html.includes(`url(${p})`), `${f}: ${p} is preloaded but not painted from the HTML`);
+    }
+  }
+});

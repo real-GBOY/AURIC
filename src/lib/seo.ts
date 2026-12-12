@@ -267,6 +267,12 @@ export const headTags = (path: string, lang: Lang, meta: Meta, opts: { noindex?:
     `<meta name="twitter:description" content="${esc(meta.description)}" />`,
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
   ];
+  // Home: the showreel cover is the largest thing on the first screen. Fetch it with the HTML, the right one per layout.
+  if (path === '/' && !opts.noindex)
+    lines.push(
+      '<link rel="preload" as="image" href="/media/showreel-vertical-poster.webp" media="(max-width: 767.98px)" fetchpriority="high" />',
+      '<link rel="preload" as="image" href="/media/showreel-poster.webp" media="(min-width: 768px)" fetchpriority="high" />',
+    );
   if (!opts.noindex) lines.push(`<script type="application/ld+json">${JSON.stringify(jsonLd(path, lang, meta)).replace(/</g, '\\u003c')}</script>`);
   return lines.join('\n    ');
 };

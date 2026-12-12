@@ -121,16 +121,17 @@ export const QUOTES = [
 /** Client logos (image paths). Empty entries render as labelled placeholders. */
 // White transparent PNGs, shown as an endless strip on Home. Made by `npm run logos` (scripts/logos/logos.html)
 // except Digitmask and Carlo Bay, which are the supplied artwork turned white. Empty `src` = labelled placeholder.
-export const CLIENT_LOGOS: { name: string; src: string }[] = [
-  { name: 'Digitmask', src: '/clients/digitmask.png' },
-  { name: 'Ajwadi, a platform for hiring freelancers in KSA', src: '/clients/ajwadi-wordmark.png' },
-  { name: 'Mizan, law firm system', src: '/clients/mizan.png' },
-  { name: 'Atlas, real estate OS', src: '/clients/atlas.png' },
-  { name: 'Social Lens, media agency in Dubai', src: '/clients/sociallens.png' },
-  { name: 'SmileSuite, dental clinic management', src: '/clients/smilesuite.png' },
-  { name: 'Lumen Labs, dental supplies and lab', src: '/clients/lumenlabs.png' },
-  { name: 'Carlo Bay Accademia', src: '/clients/carlobay.png' },
-  { name: 'Zaan, salon management in Saudi Arabia', src: '/clients/zaan.png' },
+// The .webp copies (168px tall, `w` wide) come from the PNGs through `npm run images`.
+export const CLIENT_LOGOS: { name: string; src: string; w: number }[] = [
+  { name: 'Digitmask', src: '/clients/digitmask.webp', w: 282 },
+  { name: 'Ajwadi, a platform for hiring freelancers in KSA', src: '/clients/ajwadi-wordmark.webp', w: 348 },
+  { name: 'Mizan, law firm system', src: '/clients/mizan.webp', w: 504 },
+  { name: 'Atlas, real estate OS', src: '/clients/atlas.webp', w: 530 },
+  { name: 'Social Lens, media agency in Dubai', src: '/clients/sociallens.webp', w: 549 },
+  { name: 'SmileSuite, dental clinic management', src: '/clients/smilesuite.webp', w: 461 },
+  { name: 'Lumen Labs, dental supplies and lab', src: '/clients/lumenlabs.webp', w: 561 },
+  { name: 'Carlo Bay Accademia', src: '/clients/carlobay.webp', w: 474 },
+  { name: 'Zaan, salon management in Saudi Arabia', src: '/clients/zaan.webp', w: 271 },
 ];
 
 /**

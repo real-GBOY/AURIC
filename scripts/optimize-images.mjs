@@ -40,6 +40,13 @@ for (const file of walk(ROOT)) {
 }
 console.log(`images: ${made} written · originals ${(before / 1048576).toFixed(1)} MB → largest WebP set ${(after / 1048576).toFixed(1)} MB`);
 
+// Client logos: the strip on Home shows them at most 84px tall, so 168px covers sharp (2x) screens.
+const CLIENTS = join(PUBLIC, 'clients');
+for (const name of readdirSync(CLIENTS).filter((f) => f.endsWith('.png'))) {
+  const { width, height } = await sharp(join(CLIENTS, name)).resize({ height: 168 }).webp({ quality: 85, alphaQuality: 90, effort: 6 }).toFile(join(CLIENTS, name.replace(/\.png$/, '.webp')));
+  console.log(`logo: ${name} → ${width}x${height}`);
+}
+
 // App icons from the favicon
 const svg = join(PUBLIC, 'favicon.svg');
 await sharp(svg, { density: 512 }).resize(180, 180).png().toFile(join(PUBLIC, 'apple-touch-icon.png'));

@@ -193,10 +193,10 @@ function Showreel() {
     <section className="pb-9 md:pb-10">
       <div className="wrap">
         <div className="hidden overflow-hidden rounded-xl md:block" data-scrub-scale="0.86" data-cursor="view">
-          <VideoSlot ratio="21/9" label={t('AURIC showreel', 'الفيديو التعريفي لأوريك')} src={SHOWREEL.src} poster={SHOWREEL.poster} playSize={96} />
+          <VideoSlot ratio="21/9" label={t('AURIC showreel', 'الفيديو التعريفي لأوريك')} src={SHOWREEL.src} poster={SHOWREEL.poster} eager playSize={96} />
         </div>
         <div className="overflow-hidden rounded-xl md:hidden" data-scrub-scale="0.92">
-          <VideoSlot ratio="4/5" label={t('AURIC showreel', 'الفيديو التعريفي لأوريك')} src={SHOWREEL.vertical || SHOWREEL.src} poster={SHOWREEL.posterVertical} playSize={76} radius={14} />
+          <VideoSlot ratio="4/5" label={t('AURIC showreel', 'الفيديو التعريفي لأوريك')} src={SHOWREEL.vertical || SHOWREEL.src} poster={SHOWREEL.posterVertical} eager playSize={76} radius={14} />
         </div>
       </div>
     </section>
@@ -636,7 +636,7 @@ function ClientProof() {
               >
                 {CLIENT_LOGOS.filter((l) => l.src).map((l) => (
                   <li key={l.src} className="shrink-0">
-                    <img src={l.src} alt={copy === 1 ? '' : l.name} loading="lazy" decoding="async" className="h-14 w-auto max-w-none md:h-[84px]" />
+                    <img src={l.src} width={l.w} height={168} alt={copy === 1 ? '' : l.name} loading="lazy" decoding="async" className="h-14 w-auto max-w-none md:h-[84px]" />
                   </li>
                 ))}
               </ul>
