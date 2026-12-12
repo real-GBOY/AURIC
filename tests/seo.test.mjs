@@ -106,4 +106,16 @@ test('vercel.json sends security headers, long caching and the host redirects', 
     assert.equal(r.destination, `${SITE}/:path`, `${host}: must keep the path`);
     assert.equal(r.permanent, true, `${host}: must be permanent`);
   }
+  // /index.html and /work/index.html are the same pages as / and /work: redirect, don't serve twice.
+  for (const source of ['/index.html', '/:path(.*)/index.html']) {
+    assert.ok(v.redirects.some((r) => r.source === source && r.permanent), `no redirect for ${source}`);
+  }
+  // Long caching is for media only. An HTML page cached for days would hide a new deploy from returning visitors.
+  const paths = routes.map((f) => '/' + f.slice(dist.length).replace(/\\/g, '/').replace(/^\//, '').replace(/\/?index\.html$/, ''));
+  for (const h of v.headers) {
+    const maxAge = Number((h.headers.find((x) => x.key === 'Cache-Control')?.value.match(/max-age=(\d+)/) || [])[1] || 0);
+    if (!maxAge) continue;
+    const re = new RegExp('^' + h.source + '$');
+    for (const p of paths) assert.ok(!re.test(p), `${h.source} caches the page ${p} for ${maxAge}s`);
+  }
 });

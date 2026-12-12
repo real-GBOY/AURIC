@@ -31,6 +31,16 @@
       "source": "/ar/work/nova",
       "destination": "/ar/work/digitmask-erp",
       "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:path(.*)/index.html",
+      "destination": "/:path",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -268,7 +278,7 @@
       ]
     },
     {
-      "source": "/work/(.*)",
+      "source": "/work/(.*)\\.(avif|webp|jpg|jpeg|png|mp4)",
       "headers": [
         {
           "key": "Cache-Control",
