@@ -34,8 +34,8 @@ export const PAGES: Record<string, Pair> = {
         'AURIC is a creative and technology studio in Cairo: video, design, strategy, websites and apps from one team with one point of contact.',
     },
     ar: {
-      title: 'أوريك — استوديو إبداع وتقنية في القاهرة | شريكك الرقمي',
-      description: 'أوريك استوديو إبداع وتقنية في القاهرة: فيديو وتصميم واستراتيجية ومواقع وتطبيقات من فريق واحد ونقطة تواصل واحدة.',
+      title: 'أوريك AURIC — استوديو إبداع وتقنية في القاهرة | شريكك الرقمي',
+      description: 'أوريك (AURIC) استوديو إبداع وتقنية في القاهرة: إنتاج فيديو وتصميم هويات واستراتيجية ومواقع وتطبيقات وأنظمة للشركات، من فريق واحد ونقطة تواصل واحدة.',
     },
   },
   '/services': {
